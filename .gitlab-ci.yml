@@ -134,7 +134,7 @@ upstream-parity:
     - |
       c=$(curl -fsS 'https://gitlab.com/api/v4/projects/ipcalc%2Fipcalc/repository/tags?order_by=version&per_page=50' |
         jq -r '.[].name' | sed 's/^v//' | grep -E '^[0-9]+\.[0-9]+(\.[0-9]+)?$' | sort -V | tail -1)
-      g=$(git tag --list 'v*' --sort=-v:refname | head -1 | sed 's/^v//')
+      g=$(git tag --list 'v*' --sort=-v:refname | sed -n 1p | sed 's/^v//')
       test -n "$c" && test -n "$g" || { echo "cannot determine versions (ipcalc='$c', go-ipcalc='$g')"; exit 1; }
       cm=$(echo "$c" | cut -d. -f1,2)
       gm=$(echo "$g" | cut -d. -f1,2)
