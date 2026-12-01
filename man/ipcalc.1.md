@@ -5,7 +5,10 @@
 ipcalc - Perform simple operations on IP addresses and networks
 
 # SYNOPSIS
-**ipcalc** [OPTION]... _IP address_[/prefix] [netmask]
+**ipcalc** [_OPTION_]... _NETWORK_  
+**ipcalc** [_OPTION_]... **-d** _ADDRESS1_-_ADDRESS2_  
+**ipcalc** [_OPTION_]... **-r** _PREFIX_  
+**ipcalc** [_OPTION_]... **-o** _HOSTNAME_
 
 
 # DESCRIPTION
@@ -20,9 +23,11 @@ The options select what **ipcalc** prints: by default, or with
 **--info** or **--all-info**, a summary of the network; with specific
 info options (e.g., **--prefix**), only those values. The **--format**
 option selects how it is printed, as described in the Output format
-section.
-Multiple options may be specified. It is required to specify an IP
-address; several operations require a netmask or a CIDR prefix as well.
+section. Multiple options may be specified.
+
+_NETWORK_ is _ADDRESS_[/_PREFIX_], where _ADDRESS_ is an IPv4 or IPv6
+address and _PREFIX_ is a prefix length or, for IPv4, a netmask; without
+_PREFIX_, _NETWORK_ is the single address _ADDRESS_.
 
 
 # OUTPUT FORMAT
@@ -49,8 +54,8 @@ The **--format**=_FORMAT_ option selects one of these formats:
 
 Each format applies to whatever is selected: the summary, or exactly
 the values of the specific info options, e.g.,
-"ipcalc --format=json -n -m 192.168.1.5/24" prints only NETWORK and
-NETMASK. The specific info options accept all four formats; the
+"ipcalc --format=json -n -m 192.168.1.5/24" prints only **NETWORK** and
+**NETMASK**. The specific info options accept all four formats; the
 formats each operation accepts are given in its description.
 
 Scripts should always pass **--format**, so that their output does not
@@ -60,30 +65,31 @@ depend on the defaults.
 # OPTIONS
 
 * **-c**, **--check**
-  Checks whether this is a valid IP address. When an IP family is specified
+  Check whether _NETWORK_ is valid. When an IP family is specified
   only the addresses of that family are accepted. A zero exit status
-  indicates a well formed address and a non-zero exit status indicates a
-  malformed address. **--format** is ignored.
+  indicates a well formed _NETWORK_ and a non-zero exit status indicates a
+  malformed one. **--format** is ignored.
 
-* **--equals**=NET, **--subnet-of**=NET, **--overlaps**=NET
-  Compare the provided network with NET and print the result, such as
+* **--equals**=_NETWORK2_, **--subnet-of**=_NETWORK2_, **--overlaps**=_NETWORK2_
+  Compare _NETWORK_ with _NETWORK2_ and print the result, such as
   "The networks overlap" or "192.168.0.0/24 is a subnet of 192.168.0.0/23";
   nothing is printed with **--silent**.
-  **--equals** holds if both have the
-  same network address and prefix, **--subnet-of** if every address of
-  the network is in NET (equal networks included), and **--overlaps** if
-  the two share at least one address; for CIDR networks the latter holds
-  exactly when one is a subnet of the other. Host bits are ignored, and
-  NET is given in the same form as the provided address, with an optional
-  prefix or netmask after a slash. Networks of different families never
-  compare true. The exit status is 0 when the comparison holds, 1 when it
-  does not, and 2 on any error, such as a malformed address. Only one
-  comparison may be given, and not together with **--check**.
+  **--equals** holds if _NETWORK_ and _NETWORK2_ are the same network,
+  i.e., have the same network address and prefix, **--subnet-of** if
+  _NETWORK_ is inside _NETWORK2_ (every address of _NETWORK_ is in
+  _NETWORK2_, equal networks included), and **--overlaps** if the two
+  share at least one address; for CIDR networks the latter holds exactly
+  when one is a subnet of the other. Host bits are ignored, and
+  _NETWORK2_ has the same form as _NETWORK_. Networks of different
+  families never compare true. The exit status is 0 when the comparison
+  holds, 1 when it does not, and 2 on any error, such as a malformed
+  address. Only one comparison may be given, and not together with
+  **--check**.
   The only format accepted is **human**.
   Example "ipcalc 192.168.0.1/24 --subnet-of=192.168.0.0/23".
 
 * **-i**, **--info**
-  Display basic information on the provided network in human readable format,
+  Display basic information on _NETWORK_ in human readable format,
   in a short summary, plus the fields of any specific info options given
   (e.g., **--reverse-dns**).
   This is the default option if no other options are provided.
@@ -92,8 +98,8 @@ depend on the defaults.
   cannot be given.
 
 * **--all-info**
-  Display all the information ipcalc can determine on the provided network and
-  addresses in human readable format, which may be long. That includes
+  Display all the information ipcalc can determine on _NETWORK_ in
+  human readable format, which may be long. That includes
   geographic information, but not the hostname, which requires a DNS lookup
   (see **--hostname**). The formats accepted are as for **--info**.
 
@@ -107,17 +113,17 @@ depend on the defaults.
   not derived from other interface identifiers, such as stable privacy or
   temporary addresses, whose bits carry no such meaning (RFC 7136).
 
-* **-S**, **--split**=[COUNT:]PREFIX
-  Split the provided network using the specified prefix or netmask. That is,
-  split up the network into smaller chunks of a specified prefix. The
+* **-S**, **--split**=[_COUNT_:]_PREFIX_
+  Split _NETWORK_ into subnets of _PREFIX_, a prefix length or a
+  netmask. The
   formats accepted are **human**, **json** and **value**; with
   **value**, only the split networks are printed, one per line.
   Example "ipcalc -S 26 192.168.1.0/24".
 
   The option can be repeated to split the network into subnets of different
   sizes, also known as a VLSM (variable-length subnet mask) split. Each
-  request of the form COUNT:PREFIX asks for COUNT subnets of the given
-  prefix or netmask, and at most one request without a count takes all the
+  request of the form _COUNT_:_PREFIX_ asks for _COUNT_ subnets of
+  _PREFIX_, and at most one request without a count takes all the
   space that remains. Requests are allocated from the start of the network,
   the largest subnets first, while the subnets are printed in the order
   of the requests. Space that is not allocated to any request is printed
@@ -125,8 +131,8 @@ depend on the defaults.
   small for the requests, nothing is printed and the exit status is 1.
   Example "ipcalc -S 1:58 -S 64 2001:db8:1c88:6000::/56".
 
-* **--split-hosts**=N1,N2,...
-  Split the provided network into subnets that hold N1, N2, ... hosts,
+* **--split-hosts**=_N1_,_N2_,...
+  Split _NETWORK_ into subnets that hold _N1_, _N2_, ... hosts,
   one subnet for each count. Each subnet is the smallest that holds the
   hosts; for IPv4 that includes the network and broadcast addresses
   (e.g., 10 hosts need a /28). The subnets are allocated as with **--split**
@@ -139,16 +145,15 @@ depend on the defaults.
   **--split**.
   Example "ipcalc --split-hosts=10,20,30 192.168.0.0/24".
 
-* **-d**, **--deaggregate**
-  Deaggregates the provided address range. That is, print the networks that
-  cover the range. The range is given using the '-' separator, e.g.,
-  "192.168.1.3-192.168.1.23". The formats accepted are **human**,
-  **json** and **value**; with **value**, only the networks are printed,
-  one per line.
+* **-d**, **--deaggregate**=_ADDRESS1_-_ADDRESS2_
+  Print the networks that cover the range from _ADDRESS1_ to _ADDRESS2_,
+  e.g., "ipcalc -d 192.168.1.3-192.168.1.23". It takes no _NETWORK_.
+  The formats accepted are **human**, **json** and **value**; with
+  **value**, only the networks are printed, one per line.
 
 * **--binary**
-  Displays the bits of the provided address or, when a prefix is given,
-  the bits of the network part of the network; any host bits set in the
+  Display the bits of _ADDRESS_ or, when _PREFIX_ is given, the bits of
+  the network part of _NETWORK_; any host bits set in the
   address are ignored. By default it prints each octet of an IPv4
   address, or each 16-bit group of an IPv6 address, above its bits,
   marks the host bits with 'x', and brackets the network and host parts
@@ -156,30 +161,33 @@ depend on the defaults.
   halves, or on a single line when the output is at least 135 columns
   wide (see **COLUMNS**). All four formats are accepted; with
   **value**, only the bits of the network are printed, as in
-  NETWORK, e.g., "11000000101010000000000000000000" for 192.168.0.0/16.
+  **NETWORK**, e.g., "11000000101010000000000000000000" for 192.168.0.0/16.
   The variables exposed are the
-  addresses of the output, each as all of its bits: ADDRESS when no
-  prefix shorter than the address is given; otherwise PREFIX followed,
-  for IPv4, by ADDRESS, NETMASK, NETWORK, HOSTMIN, HOSTMAX and BROADCAST
-  (for a /31, without NETWORK and BROADCAST), and for IPv6 by NETWORK.
+  addresses of the output, each as all of its bits: **ADDRESS** when no
+  prefix shorter than the address is given; otherwise **PREFIX**
+  followed, for IPv4, by **ADDRESS**, **NETMASK**, **NETWORK**,
+  **HOSTMIN**, **HOSTMAX** and **BROADCAST** (for a /31, without
+  **NETWORK** and **BROADCAST**), and for IPv6 by **NETWORK**.
   The bits are not part of the summary, and the option cannot be combined
   with other operations or with the specific info options.
 
-* **-r**, **--random-private**
-  Generate a random private address using the supplied prefix or mask. By default
+* **-r**, **--random-private**=_PREFIX_
+  Generate a random private network of _PREFIX_, a prefix length or a
+  netmask. It takes no _NETWORK_. By default
   it displays output in human readable format, but may be combined with
   other options (e.g., **--network**) to display specific information in
   **VAR=VALUE** format.
 
 * **-h**, **--hostname**
-  Display the hostname for the given IP address. The address must be a
-  single address; a network (e.g., "127.0.0.1/8") is rejected.
-  The variable exposed is HOSTNAME.
+  Display the hostname of _ADDRESS_. _NETWORK_ must be a single
+  address; a network (e.g., "127.0.0.1/8") is rejected.
+  The variable exposed is **HOSTNAME**.
 
-* **-o**, **--lookup-host**=_NAME_
-  Display the IP address for the given hostname. With **--info** or
-  **--all-info**, display the summary of that address instead.
-  The variable exposed is ADDRESS.
+* **-o**, **--lookup-host**=_HOSTNAME_
+  Display the address of _HOSTNAME_, which is given instead of
+  _NETWORK_. With **--info** or **--all-info**, display the summary of
+  that address instead.
+  The variable exposed is **ADDRESS**.
 
 * **-4**, **--ipv4**
   Explicitly specify the IPv4 address family.
@@ -188,98 +196,103 @@ depend on the defaults.
   Explicitly specify the IPv6 address family.
 
 * **-b**, **--broadcast**
-  Display the broadcast address for the given IP address and netmask.
-  The variable exposed is BROADCAST (if available).
+  Display the broadcast address of _NETWORK_.
+  The variable exposed is **BROADCAST** (if available).
 
 * **-a**, **--address**
-  Display the IP address for the given input.
-  The variable exposed is ADDRESS (if available).
+  Display _ADDRESS_.
+  The variable exposed is **ADDRESS** (if available).
 
 * **-g**, **--geoinfo**
-  Display geographic information for the given IP address. The
-  databases are read with a Go MaxMind DB reader, so no extra library is
-  needed; without the GeoLite2 databases no geographic values are printed. The variables exposed are CONTINENT,
-  COUNTRYCODE, COUNTRY, CITY, POSTALCODE, COORDINATES (latitude,longitude),
-  ACCURACYRADIUS, TIMEZONE (e.g., Europe/Athens), ASN, ASORG, ASNETWORK
-  and GEONETWORK (when available). ASN is the number of the autonomous
+  Display geographic information for _NETWORK_. The databases are read
+  with a Go MaxMind DB reader, so no extra library is needed. The values
+  come from the DB-IP Lite databases
+  (/usr/share/GeoIP/dbip-country-lite.mmdb, dbip-city-lite.mmdb and
+  dbip-asn-lite.mmdb), unless other databases were selected when ipcalc
+  was built; without the databases no geographic values are printed. The
+  variables exposed are
+  **CONTINENT**, **COUNTRYCODE**, **COUNTRY**, **CITY**, **POSTALCODE**,
+  **COORDINATES** (latitude,longitude), **ACCURACYRADIUS**, **TIMEZONE**
+  (e.g., Europe/Athens), **ASN**, **ASORG**, **ASNETWORK** and
+  **GEONETWORK** (when available). **ASN** is the number of the autonomous
   system that routes the address on the Internet, i.e., the network of a
   single operator such as an ISP, a hosting provider or a company, and
-  ASORG is the name of the organization that operates it (e.g., ASN=1241
-  and ASORG=Forthnet; "Routed by AS" and "Operated by" in the summary).
-  They come from the GeoLite2 ASN database, when it is installed.
-  ASNETWORK is the network, in CIDR notation, for which that database
+  **ASORG** is the name of the organization that operates it (e.g.,
+  ASN=1241 and ASORG=Forthnet; "Routed by AS" and "Operated by" in the summary).
+  They come from the ASN database, when it is installed.
+  **ASNETWORK** is the network, in CIDR notation, for which that database
   holds them; as the database is built from routing data, it
   approximates the network the autonomous system announces, e.g., the
   allocation of the ISP to which the address belongs.
-  GEONETWORK
+  **GEONETWORK**
   is the network, in CIDR notation, for which the database holds the
   printed values. When the database has no country for
-  the address, COUNTRY and COUNTRYCODE are the country its users
+  the address, **COUNTRY** and **COUNTRYCODE** are the country its users
   represent (e.g., for a military base) or, without one, the country in
-  which the network is registered. ACCURACYRADIUS is the accuracy of
-  COORDINATES, as a radius in **kilometers** around them within which the
+  which the network is registered. **ACCURACYRADIUS** is the accuracy of
+  **COORDINATES**, as a radius in **kilometers** around them within which the
   address is likely to be. The summary output prints it with its unit,
   e.g., "Accuracy: 200 km".
-  For a network, a value is printed only when the database knows it for
-  the whole network, not just for the given address.
+  When _PREFIX_ is given, a value is printed only when the database
+  knows it for all of _NETWORK_, not just for _ADDRESS_.
 
 * **-m**, **--netmask**
-  Calculate the netmask for the given IP address. If no mask or prefix
-  is provided, in IPv6 a 128-bit mask is assumed, while in IPv4 it assumes
-  that the IP address is in a complete class A, B, or C network. Note,
-  however, that many networks no longer use the default netmasks in IPv4.
-  The variable exposed is NETMASK.
+  Display the netmask of _NETWORK_. If no _PREFIX_ is given, the
+  netmask covers the single address (/32 or /128), or, with
+  **--class-prefix**, the class of the IPv4 _ADDRESS_.
+  The variable exposed is **NETMASK**.
 
 * **--wildcard**
-  Display the wildcard mask, the inverse of the netmask that Cisco ACLs
-  and OSPF use, e.g., "0.0.0.255" for a /24 network. It applies to IPv4
-  only; nothing is printed for IPv6. The variable exposed is WILDCARD.
+  Display the wildcard mask of _NETWORK_, the inverse of the netmask
+  that Cisco ACLs and OSPF use, e.g., "0.0.0.255" for a /24 network. It
+  applies to IPv4 only; nothing is printed for IPv6. The variable exposed
+  is **WILDCARD**.
   The summary shows it with **--all-info**.
 
 * **-p**, **--prefix**
-  Show the prefix for the given mask/IP address.
-  The variable exposed is PREFIX.
+  Display the prefix length of _NETWORK_.
+  The variable exposed is **PREFIX**.
 
 * **--class-prefix**
-  Assign the netmask of the provided IPv4 address based on the address
-  class. This was the default in previous versions of this software.
+  When no _PREFIX_ is given, use the prefix of the class of the IPv4
+  _ADDRESS_. This was the default in previous versions of this software.
 
 * **-n**, **--network**
-  Display the network address for the given IP address and netmask.
-  The variable exposed is NETWORK.
+  Display the network address of _NETWORK_, without the prefix.
+  The variable exposed is **NETWORK**.
 
 * **--cidr**
-  Display the network address and the prefix in CIDR notation, e.g.,
-  "192.168.123.0/24". The prefix is included for a single address too.
-  The variable exposed is CIDR. For example,
+  Display _NETWORK_ in CIDR notation, i.e., its network address and
+  prefix, e.g., "192.168.123.0/24". The prefix is included for a single
+  address too. The variable exposed is **CIDR**. For example,
   "ipcalc -r 24 --cidr --format=value" prints a random private network.
 
 * **--reverse-dns**
-  Display the reverse DNS for the given IP address and netmask.
+  Display the reverse DNS domain of _NETWORK_.
   Reverse DNS domains for IPv6 (RFC 3596) can only be delegated at 4-bit
   boundaries, so for an IPv6 prefix that is not a multiple of 4 the network
   is covered by up to 8 domains, which are all printed. In that case the
-  REVERSEDNS variable holds a quoted, space-separated list, and with
+  **REVERSEDNS** variable holds a quoted, space-separated list, and with
   **--format=value** each domain is printed on its own line. The summary
-  shows it with **--all-info**, and in JSON REVERSEDNS is always an
+  shows it with **--all-info**, and in JSON **REVERSEDNS** is always an
   array.
-  The variable exposed is REVERSEDNS.
+  The variable exposed is **REVERSEDNS**.
 
 * **--minaddr**
-  Display the minimum host address in the provided network.
-  The variable exposed is MINADDR.
+  Display the minimum host address in _NETWORK_.
+  The variable exposed is **MINADDR**.
 
 * **--maxaddr**
-  Display the maximum host address in the provided network.
-  The variable exposed is MAXADDR.
+  Display the maximum host address in _NETWORK_.
+  The variable exposed is **MAXADDR**.
 
 * **--addresses**
-  Display the number of host addresses in the provided network.
-  The variable exposed is ADDRESSES.
+  Display the number of host addresses in _NETWORK_.
+  The variable exposed is **ADDRESSES**.
 
 * **--addrspace**
-  Display address space allocation information for the provided network.
-  The variable exposed is ADDRSPACE.
+  Display the address space allocation _NETWORK_ belongs to.
+  The variable exposed is **ADDRSPACE**.
 
 * **--format**=_FORMAT_
   Print the output as **human**, **shell**, **json** or **value**; see

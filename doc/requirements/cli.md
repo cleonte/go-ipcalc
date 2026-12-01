@@ -165,13 +165,13 @@ is not.
 
 ### REQ-CLI-INPUT-006
 **Requirement:** ipcalc MUST accept the comparison-mode options
-`--equals=NET`, `--subnet-of=NET`, and `--overlaps=NET`, for both IPv4
-and IPv6, which compare the input network with NET as REQ-INFO-CALC-014
-to REQ-INFO-CALC-017 define. NET MUST be parsed as the input address is
+`--equals=NETWORK2`, `--subnet-of=NETWORK2`, and `--overlaps=NETWORK2`, for both IPv4
+and IPv6, which compare the input network with NETWORK2 as REQ-INFO-CALC-014
+to REQ-INFO-CALC-017 define. NETWORK2 MUST be parsed as the input address is
 parsed — address syntax (REQ-INFO-INPUT-001, REQ-INFO-INPUT-002), a
 `/prefix` or, for IPv4, `/netmask` suffix (REQ-INFO-INPUT-003), the
 default prefix and `--class-prefix` (REQ-INFO-INPUT-005), and the
-family rules of REQ-CLI-INPUT-005 applied to NET on its own. The input
+family rules of REQ-CLI-INPUT-005 applied to NETWORK2 on its own. The input
 network MAY be given in any form check mode accepts, including an IPv4
 netmask as the second argument, so that scripts can compare networks
 without first normalizing them.
@@ -182,16 +182,16 @@ without first normalizing them.
 **Links:** REQ-CLI-INPUT-001, REQ-CLI-ERR-007, REQ-CLI-ERR-008, REQ-CLI-OUTPUT-009
 
 ### REQ-CLI-ERR-007
-**Requirement:** ipcalc MUST reject a NET argument of `--equals`,
+**Requirement:** ipcalc MUST reject a NETWORK2 argument of `--equals`,
 `--subnet-of`, or `--overlaps` that the input address parser would
 reject — malformed address, prefix out of range for its family, non-
 contiguous netmask, or an address of the other family when `-4` or
 `-6` is given — with the same diagnostic the parser prints for the
-input address (e.g. `ipcalc: bad IPv4 address: <NET>`) and exit status
+input address (e.g. `ipcalc: bad IPv4 address: <NETWORK2>`) and exit status
 2 (REQ-CLI-OUTPUT-009).
 **Strength:** MUST
 **Status:** DERIVED
-**Source:** netcompare.c:parse_network (`str_to_prefix`, `get_ipv4_info`/`get_ipv6_info` on NET)
+**Source:** netcompare.c:parse_network (`str_to_prefix`, `get_ipv4_info`/`get_ipv6_info` on NETWORK2)
 **Acceptance:** `ipcalc 10.0.0.0/8 --equals=1.2.3`, `ipcalc ::/0 --subnet-of=::/129`, `ipcalc 10.0.0.0/8 --overlaps=10.0.0.0/255.0.255.0`, `ipcalc -4 10.0.0.0/8 --overlaps=::/0` → diagnostic, exit 2 — negative ; test: EqualsBadAddress, SubnetOfBadPrefixIPv6, OverlapsBadNetmask, OverlapsForcedFamily
 **Links:** REQ-CLI-INPUT-006, REQ-CLI-ERR-006
 
@@ -214,7 +214,7 @@ it is false, and with status 2 when it cannot compare — any error that
 exits with status 1 in the other modes, including an unrecognized
 option or missing option argument (REQ-CLI-ERR-002), a missing input
 address (REQ-CLI-ERR-003), conflicting options (REQ-CLI-ERR-001,
-REQ-CLI-ERR-005, REQ-CLI-ERR-008), a malformed input address or NET
+REQ-CLI-ERR-005, REQ-CLI-ERR-008), a malformed input address or NETWORK2
 (REQ-INFO-INPUT-001 to REQ-INFO-INPUT-003, REQ-CLI-ERR-007), and a
 memory allocation failure. A true or false result MUST be printed as
 REQ-CLI-OUTPUT-010 specifies; an error MUST print its usual diagnostic
@@ -229,13 +229,13 @@ what to do with each.
 
 ### REQ-CLI-OUTPUT-010
 **Requirement:** In comparison mode ipcalc MUST print the result to
-stdout as one line, where NETWORK and NET stand for the input network
-and NET written as `<network address>/<prefix>`:
+stdout as one line, where NETWORK and NETWORK2 stand for the input network
+and NETWORK2 written as `<network address>/<prefix>`:
 
 | Option | True | False |
 |--------|------|-------|
 | `--equals` | `The networks are equal` | `The networks are not equal` |
-| `--subnet-of` | `NETWORK is a subnet of NET` | `NETWORK is not a subnet of NET` |
+| `--subnet-of` | `NETWORK is a subnet of NETWORK2` | `NETWORK is not a subnet of NETWORK2` |
 | `--overlaps` | `The networks overlap` | `The networks do not overlap` |
 
 With `--no-decorate`, `-j`, or `-s` it MUST print nothing. The line
@@ -593,6 +593,28 @@ the deprecated ones (REQ-CLI-COMPAT-001).
 
 > [REVIEW: drift] The brief usage omits `-S/--split`, `--split-hosts`,
 > and `-d/--deaggregate`.
+
+### REQ-CLI-COMPAT-009
+**Requirement:** The `--help` output MUST start with the line
+`Usage: ipcalc [OPTION]... NETWORK`, followed by a definition of
+NETWORK as `ADDRESS[/PREFIX]`, where PREFIX is a prefix length or a
+netmask and NETWORK without PREFIX is the single address ADDRESS. The
+option descriptions MUST refer to the input as NETWORK, or ADDRESS for
+its address, and the second network of a comparison as NETWORK2. The
+arguments of `-d`, `-r`, and `-o` MUST be named `ADDRESS1-ADDRESS2`,
+`PREFIX`, and `HOSTNAME` in `--help`, `--usage`, and `ipcalc.1.md`.
+The SYNOPSIS of `ipcalc.1.md` MUST list the NETWORK form and the forms
+of `-d`, `-r`, and `-o`, which take no NETWORK, and the page MUST
+write these names in italics and the names of output variables (e.g.
+**NETWORK**) in bold, so that the two are not confused. Neither the
+help nor the man page MUST document the IPv4 netmask given as a
+separate argument, which stays accepted (REQ-INFO-INPUT-003), so that
+the help defines every name it uses and teaches a single input syntax.
+**Strength:** MUST
+**Status:** DERIVED
+**Source:** ipcalc.c:usage; ipcalc.1.md#SYNOPSIS, ipcalc.1.md#Description, ipcalc.1.md#Options
+**Acceptance:** `ipcalc --help` → its first three lines are the usage line and the definition of NETWORK, and it names `--deaggregate=ADDRESS1-ADDRESS2`, `--random-private=PREFIX` and `--lookup-host=HOSTNAME` — positive ; `ipcalc --help` → does not mention `[netmask]` or `ADDRESS NETMASK` — negative ; review: the man page writes argument names in italics and variables in bold ; test: HelpUsageLine, HelpArgumentNames, HelpNoNetmaskArgument
+**Links:** REQ-CLI-INPUT-003, REQ-CLI-COMPAT-001, REQ-INFO-INPUT-003
 
 ## Open items
 

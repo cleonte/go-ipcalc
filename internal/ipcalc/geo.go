@@ -24,12 +24,12 @@ import (
 )
 
 // The database locations can be overridden at build time with
-// -ldflags "-X main.countryDB=..." (the tests do), as the C build does with
-// MAXMINDDB_LOCATION_*.
+// -ldflags "-X gitlab.com/ipcalc/go-ipcalc/internal/ipcalc.countryDB=...", as
+// the C build does with its maxminddb_location_* options.
 var (
-	countryDB = "/usr/share/GeoIP/GeoLite2-Country.mmdb"
-	cityDB    = "/usr/share/GeoIP/GeoLite2-City.mmdb"
-	asnDB     = "/usr/share/GeoIP/GeoLite2-ASN.mmdb"
+	countryDB = "/usr/share/GeoIP/dbip-country-lite.mmdb"
+	cityDB    = "/usr/share/GeoIP/dbip-city-lite.mmdb"
+	asnDB     = "/usr/share/GeoIP/dbip-asn-lite.mmdb"
 )
 
 type geoInfo struct {

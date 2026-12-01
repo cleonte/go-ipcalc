@@ -32,6 +32,25 @@ commands keep working.
 **Acceptance:** each configuration in `.gitlab-ci.yml` builds with `-Werror` — positive ; `meson setup -Duse_maxminddb=disabled -Duse_geoip=enabled` builds without a geo backend (`-g` rejected) — positive ; test: CI jobs (fedora.nogeo passes `-Duse_geoip=enabled`; not a meson test)
 **Links:** REQ-GEN-BUILD-001
 
+### REQ-GEO-BUILD-002
+**Requirement:** By default ipcalc MUST read the Country, City and ASN
+databases from `/usr/share/GeoIP/dbip-country-lite.mmdb`,
+`/usr/share/GeoIP/dbip-city-lite.mmdb` and
+`/usr/share/GeoIP/dbip-asn-lite.mmdb`, the DB-IP Lite databases, whose
+packaged copies are kept up to date, unlike the freely distributed
+GeoLite2 ones. The path of each MUST be settable at build time with the
+meson options `maxminddb_location_country`, `maxminddb_location_city`
+and `maxminddb_location_asn`, which set the macros
+`MAXMINDDB_LOCATION_COUNTRY`, `MAXMINDDB_LOCATION_CITY` and
+`MAXMINDDB_LOCATION_ASN` of earlier releases (still accepted directly,
+e.g. in the `Makefile` `CFLAGS`); an empty option (the default) MUST
+keep the default path.
+**Strength:** MUST
+**Status:** DERIVED
+**Source:** ipcalc-maxmind.c (`MAXMINDDB_LOCATION_*`); meson_options.txt, meson.build (`maxminddb_location_*`); ipcalc.1.md#Options (`--geoinfo`)
+**Acceptance:** with the system DB-IP Lite databases: `ipcalc -g 217.31.205.50` → `COUNTRYCODE=CZ` (CI: fedora.sanitizers); the test build `ipcalc-geo` (REQ-GEO-TEST-001) reads the databases its macros set — positive ; build with `-Dmaxminddb_location_city=/nonexistent` → `-g` prints no `CITY` — negative ; test: every test of `ipcalc-geo` (positive only)
+**Links:** REQ-GEO-BUILD-001, REQ-GEO-CALC-001, REQ-GEO-ERR-001
+
 ### REQ-GEO-INPUT-001
 **Requirement:** `-g`/`--geoinfo` MUST be accepted only when ipcalc is
 built with a geo backend. In a build without one, both forms MUST be
@@ -61,9 +80,9 @@ of the records (REQ-GEO-CALC-004); and the network of the ASN record
 (REQ-GEO-CALC-005); omitting any value not found.
 **Strength:** MUST
 **Status:** DERIVED
-**Source:** ipcalc.c:get_ipv4_info, ipcalc.c:get_ipv6_info (`geo_ip_lookup(ipStr, …)`), ipcalc.c:main (`geo_setup() == 0 && FLAG_SHOW_ALL_INFO`); ipcalc-maxmind.c:geo_ip_lookup (GeoLite2-Country.mmdb, GeoLite2-City.mmdb, GeoLite2-ASN.mmdb under /usr/share/GeoIP by default); ipcalc.1.md#Options (`--geoinfo`, `--all-info`)
+**Source:** ipcalc.c:get_ipv4_info, ipcalc.c:get_ipv6_info (`geo_ip_lookup(ipStr, …)`), ipcalc.c:main (`geo_setup() == 0 && FLAG_SHOW_ALL_INFO`); ipcalc-maxmind.c:geo_ip_lookup (databases of REQ-GEO-BUILD-002); ipcalc.1.md#Options (`--geoinfo`, `--all-info`)
 **Acceptance:** with a backend and databases: `ipcalc -g 193.92.150.2` → `COUNTRYCODE=GR`, `COUNTRY=Greece` (ipcalc.1.md example); with the test databases: `-g 192.0.2.5` → tests/geo-192.0.2.5 (with `CONTINENT=Europe`, `CITY=Athens`, `POSTALCODE="105 52"`, `ACCURACYRADIUS=200` and `TIMEZONE=Europe/Athens`, `ASN=64496`, `ASORG="Example Net"`), `-g 203.0.113.1` (only in the ASN database) → only `ASN`, `ASORG`, `ASNETWORK` and `GEONETWORK`, `-g 2001:db8::1` → tests/geo-2001:db8::1 (with `CITY=Berlin`), `-g 198.51.100.200` (no country of any kind, city, or postal code) → only `CONTINENT`, `COORDINATES`, `ACCURACYRADIUS=1000`, `TIMEZONE` and `GEONETWORK` — positive ; test: GeoInfoIPv4, GeoInfoIPv6, GeoInfoNoCountry, GeoInfoASNOnly
-**Links:** REQ-CLI-OUTPUT-004, REQ-INFO-OUTPUT-001, REQ-INFO-OUTPUT-003
+**Links:** REQ-CLI-OUTPUT-004, REQ-INFO-OUTPUT-001, REQ-INFO-OUTPUT-003, REQ-GEO-BUILD-002
 
 ### REQ-GEO-CALC-002
 **Requirement:** For a network, ipcalc MUST report the values of a
@@ -128,7 +147,7 @@ record.
 NOT be an error: ipcalc MUST print the remaining output without the
 geo fields and exit with status 0. When the backend library cannot be
 loaded at run time, `-g` MUST print `ipcalc: could not open <library>;
-geographic information requires libmaxminddb and the GeoLite2
+geographic information requires libmaxminddb and the DB-IP Lite
 databases, install them if they are missing` (or `could not find
 symbols in …`) to stderr unless `-s` is given, so that the user
 learns what to install, and

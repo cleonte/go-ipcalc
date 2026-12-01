@@ -2978,6 +2978,64 @@
  {
   "cmd": [
    "@SRC@/tests/ipcalc-testrunner.sh",
+   "--test-outfile",
+   "@BUILD@/ipcalc --help 2>&1 | head -3",
+   "@SRC@/tests/help-usage"
+  ],
+  "env": {},
+  "name": "HelpUsageLine",
+  "workdir": null,
+  "timeout": 30,
+  "suite": [
+   "ipcalc"
+  ],
+  "is_parallel": true,
+  "priority": 0,
+  "protocol": "exitcode",
+  "depends": [],
+  "extra_paths": []
+ },
+ {
+  "cmd": [
+   "@SRC@/tests/ipcalc-testrunner.sh",
+   "--test-success",
+   "@BUILD@/ipcalc --help 2>&1 | grep -q -E -e \"--deaggregate=ADDRESS1-ADDRESS2( |$)\" && @BUILD@/ipcalc --help 2>&1 | grep -q -E -e \"--random-private=PREFIX( |$)\" && @BUILD@/ipcalc --help 2>&1 | grep -q -E -e \"--lookup-host=HOSTNAME( |$)\""
+  ],
+  "env": {},
+  "name": "HelpArgumentNames",
+  "workdir": null,
+  "timeout": 30,
+  "suite": [
+   "ipcalc"
+  ],
+  "is_parallel": true,
+  "priority": 0,
+  "protocol": "exitcode",
+  "depends": [],
+  "extra_paths": []
+ },
+ {
+  "cmd": [
+   "@SRC@/tests/ipcalc-testrunner.sh",
+   "--test-failure",
+   "@BUILD@/ipcalc --help 2>&1 | grep -i -e \"\\[netmask\\]\" -e \"ADDRESS NETMASK\""
+  ],
+  "env": {},
+  "name": "HelpNoNetmaskArgument",
+  "workdir": null,
+  "timeout": 30,
+  "suite": [
+   "ipcalc"
+  ],
+  "is_parallel": true,
+  "priority": 0,
+  "protocol": "exitcode",
+  "depends": [],
+  "extra_paths": []
+ },
+ {
+  "cmd": [
+   "@SRC@/tests/ipcalc-testrunner.sh",
    "--test-success",
    "@BUILD@/ipcalc -g 127.0.0.1"
   ],

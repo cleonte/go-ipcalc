@@ -1,0 +1,3 @@
+Usage: ipcalc [OPTION]... NETWORK
+NETWORK is ADDRESS[/PREFIX], where PREFIX is a prefix length or a netmask;
+without PREFIX it is the single address ADDRESS.

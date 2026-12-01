@@ -1,3 +1,12 @@
+* go-ipcalc 1.2.1 (unreleased)
+- Geographic information comes from the DB-IP Lite databases instead of
+  the outdated GeoLite2 ones (/usr/share/GeoIP/dbip-country-lite.mmdb,
+  dbip-city-lite.mmdb and dbip-asn-lite.mmdb); the databases can still be
+  set at build time with -ldflags, as the README describes.
+- Improved accuracy and clarity in --help and manpage: the operands are
+  named (NETWORK, NETWORK2, ADDRESS1-ADDRESS2, PREFIX, HOSTNAME), and the
+  manual page describes the default netmask of --netmask correctly.
+
 * go-ipcalc 1.2.0 (released 2026-11-19)
 - Version numbers now follow the C ipcalc: go-ipcalc 1.2.0 matches ipcalc
   1.2.0, and the last number is go-ipcalc's own (Go-only fixes and

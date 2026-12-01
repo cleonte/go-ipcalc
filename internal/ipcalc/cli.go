@@ -163,47 +163,48 @@ var fieldSelectingOptions = map[int]uint{
 func (ap *app) usage(verbose bool) {
 	e := func(s string) { fmt.Fprint(ap.errOut, s) }
 	if verbose {
-		e(`Usage: ipcalc [OPTION...]
-  -c, --check                     Validate IP address
-      --equals=NET                Succeed if the network equals NET
-      --subnet-of=NET             Succeed if the network is within NET
-      --overlaps=NET              Succeed if the network shares an address
-                                  with NET
+		e(`Usage: ipcalc [OPTION]... NETWORK
+NETWORK is ADDRESS[/PREFIX], where PREFIX is a prefix length or a netmask;
+without PREFIX it is the single address ADDRESS.
+
+  -c, --check                     Validate NETWORK
+      --equals=NETWORK2           Succeed if NETWORK and NETWORK2 are the
+                                  same network
+      --subnet-of=NETWORK2        Succeed if NETWORK is inside NETWORK2
+      --overlaps=NETWORK2         Succeed if NETWORK and NETWORK2 share an
+                                  address
   -r, --random-private=PREFIX     Generate a random private IP network using
                                   the supplied prefix or mask.
-  -S, --split=[COUNT:]PREFIX      Split the provided network using the
-                                  provided prefix/netmask; repeat with
+  -S, --split=[COUNT:]PREFIX      Split NETWORK using the provided
+                                  prefix/netmask; repeat with
                                   COUNT for subnets of different sizes
-      --split-hosts=N1,N2,...     Split the provided network into subnets
+      --split-hosts=N1,N2,...     Split NETWORK into subnets
                                   that hold N1, N2, ... hosts
-  -d, --deaggregate=IP1-IP2       Deaggregate the provided address range
-      --binary                    Print the bits of the provided address
-                                  or of the network part of a network
-  -i, --info                      Print information on the provided IP address
-                                  (default)
-      --all-info                  Print verbose information on the provided IP
-                                  address
+  -d, --deaggregate=ADDRESS1-ADDRESS2
+                                  Print the networks that cover the range
+                                  from ADDRESS1 to ADDRESS2
+      --binary                    Print the bits of ADDRESS, or of the
+                                  network part of NETWORK
+  -i, --info                      Print information on NETWORK (default)
+      --all-info                  Print verbose information on NETWORK
 
 Specific info options:
-      --reverse-dns               Print network in a the reverse DNS format
-  -a, --address                   Display IP address
-  -b, --broadcast                 Display calculated broadcast address
-  -m, --netmask                   Display netmask for IP
-      --wildcard                  Display wildcard (inverse) mask for IP
-  -n, --network                   Display network address
-      --cidr                      Display network address and prefix in
-                                  CIDR notation
-  -p, --prefix                    Display network prefix
-      --minaddr                   Display the minimum address in the network
-      --maxaddr                   Display the maximum address in the network
-      --addresses                 Display the maximum number of addresses in
-                                  the network
-      --addrspace                 Display the address space the network
-                                  resides on
-  -h, --hostname                  Show hostname determined via DNS
-  -o, --lookup-host=STRING        Show IP as determined via DNS
-  -g, --geoinfo                   Show Geographic information about the
-                                  provided IP
+      --reverse-dns               Print NETWORK in the reverse DNS format
+  -a, --address                   Display ADDRESS
+  -b, --broadcast                 Display the broadcast address of NETWORK
+  -m, --netmask                   Display the netmask of NETWORK
+      --wildcard                  Display the wildcard (inverse) mask of
+                                  NETWORK
+  -n, --network                   Display the network address of NETWORK
+      --cidr                      Display NETWORK in CIDR notation
+  -p, --prefix                    Display the prefix length of NETWORK
+      --minaddr                   Display the minimum address in NETWORK
+      --maxaddr                   Display the maximum address in NETWORK
+      --addresses                 Display the number of addresses in NETWORK
+      --addrspace                 Display the address space NETWORK resides on
+  -h, --hostname                  Show the hostname of ADDRESS via DNS
+  -o, --lookup-host=HOSTNAME      Show the address of HOSTNAME via DNS
+  -g, --geoinfo                   Show geographic information about NETWORK
 
 Output format:
       --format=FORMAT             Print the output as human (default for the
@@ -223,10 +224,11 @@ Other options:
 `)
 		return
 	}
-	e(`Usage: ipcalc [-46sv?] [-c|--check] [--equals=NET] [--subnet-of=NET]
-        [--overlaps=NET] [-r|--random-private=STRING] [-i|--info]
+	e(`Usage: ipcalc [-46sv?] [-c|--check] [--equals=NETWORK2]
+        [--subnet-of=NETWORK2] [--overlaps=NETWORK2]
+        [-r|--random-private=PREFIX] [-i|--info]
         [--all-info] [-4|--ipv4] [-6|--ipv6] [-a|--address] [-b|--broadcast]
-        [-h|--hostname] [-o|--lookup-host=STRING] [-g|--geoinfo]
+        [-h|--hostname] [-o|--lookup-host=HOSTNAME] [-g|--geoinfo]
         [-m|--netmask] [--wildcard] [-n|--network] [--cidr] [-p|--prefix]
         [--minaddr] [--maxaddr] [--addresses] [--addrspace]
         [--format=FORMAT]

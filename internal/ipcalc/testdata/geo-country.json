@@ -1,5 +1,5 @@
 {
-	"database_type": "GeoLite2-Country",
+	"database_type": "ipcalc-Test-Country",
 	"networks": {
 		"192.0.0.0/22": {
 			"continent": { "code": "EU", "names": { "en": "Europe" } },

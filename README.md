@@ -62,7 +62,10 @@ See `ipcalc --help` and `man/ipcalc.1`.
 `-g`/`--geoinfo` and `--all-info` read MaxMind databases through
 [maxminddb-golang](https://github.com/oschwald/maxminddb-golang); there is no
 libmaxminddb, no `dlopen` and no build without geo support. The database paths
-default to `/usr/share/GeoIP/GeoLite2-*.mmdb` and are overridden at build time:
+default to the [DB-IP Lite](https://db-ip.com/db/lite.php) databases,
+`/usr/share/GeoIP/dbip-country-lite.mmdb`, `dbip-city-lite.mmdb` and
+`dbip-asn-lite.mmdb`, and are overridden at build time (e.g. to use the
+GeoLite2 databases):
 `-ldflags "-X gitlab.com/ipcalc/go-ipcalc/internal/ipcalc.countryDB=... -X ...cityDB=... -X ...asnDB=..."`.
 
 ## Tests

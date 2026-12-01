@@ -534,3 +534,48 @@ func TestGetoptDiagnostics(t *testing.T) {
 		t.Errorf("got %q, want prefix %q", se.String(), want)
 	}
 }
+
+func TestHelpUsageLine(t *testing.T) {
+	r := ipcalc(t, opts{}, "--help")
+	lines := strings.SplitAfter(r.both, "\n")
+	if len(lines) < 3 {
+		t.Fatalf("short help: %q", r.both)
+	}
+	if got, want := trimNL(strings.Join(lines[:3], "")), readGolden(t, "help-usage"); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+func TestHelpArgumentNames(t *testing.T) {
+	r := ipcalc(t, opts{}, "--help")
+	for _, re := range []string{
+		`(?m)--deaggregate=ADDRESS1-ADDRESS2( |$)`,
+		`(?m)--random-private=PREFIX( |$)`,
+		`(?m)--lookup-host=HOSTNAME( |$)`,
+	} {
+		if !regexp.MustCompile(re).MatchString(r.both) {
+			t.Errorf("help does not match %s", re)
+		}
+	}
+}
+
+func TestHelpNoNetmaskArgument(t *testing.T) {
+	re := regexp.MustCompile(`(?i)\[netmask\]|ADDRESS NETMASK`)
+	for _, arg := range []string{"--help", "--usage"} {
+		if r := ipcalc(t, opts{}, arg); re.MatchString(r.both) {
+			t.Errorf("%s mentions a separate netmask: %s", arg, r.both)
+		}
+	}
+}
+
+func TestGeoDefaultDatabases(t *testing.T) {
+	for got, want := range map[string]string{
+		countryDB: "/usr/share/GeoIP/dbip-country-lite.mmdb",
+		cityDB:    "/usr/share/GeoIP/dbip-city-lite.mmdb",
+		asnDB:     "/usr/share/GeoIP/dbip-asn-lite.mmdb",
+	} {
+		if got != want {
+			t.Errorf("default database %q, want %q", got, want)
+		}
+	}
+}

@@ -87,11 +87,6 @@ effect when a prefix is given or the address is IPv6.
 **Source:** ipcalc.c:get_ipv4_info, ipcalc.c:default_ipv4_prefix, ipcalc.c:get_ipv6_info; ipcalc.1.md#Options (`--netmask`, `--class-prefix`)
 **Acceptance:** `ipcalc -m 192.168.1.1` → `NETMASK=255.255.255.255`; `ipcalc --class-prefix -m 10.1.2.3` → `NETMASK=255.0.0.0`; `ipcalc --class-prefix -m 129.22.4.3` → `NETMASK=255.255.0.0`; `ipcalc --class-prefix -m 192.168.1.1` → `NETMASK=255.255.255.0` — positive ; test: CalculateNetmaskNoPrefix, CalculateClassNetmask8, CalculateClassNetmask16, CalculateClassNetmask24, AssignClassPrefix12, AssignClassPrefix129, AssignClassPrefix193
 
-> [REVIEW: contradicts ipcalc.1.md] The `--netmask` entry of the man
-> page says that without a prefix IPv4 "assumes that the IP address is in
-> a complete class A, B, or C network"; that is only true with
-> `--class-prefix` (the default is /32 — test CalculateNetmaskNoPrefix).
-
 ### REQ-INFO-INPUT-006
 **Requirement:** ipcalc MAY accept an IPv4 address with trailing octets
 omitted when a prefix is given (e.g. `172/8` meaning `172.0.0.0/8`).
@@ -367,11 +362,11 @@ have no interface identifier.
 
 These requirements define the comparisons of REQ-CLI-INPUT-006. Both
 networks are compared by network address and prefix; host bits of the
-input address and of NET are ignored.
+input address and of NETWORK2 are ignored.
 
 ### REQ-INFO-CALC-014
-**Requirement:** `--equals=NET` MUST be true exactly when the input
-network and NET are of the same family, have the same prefix, and have
+**Requirement:** `--equals=NETWORK2` MUST be true exactly when the input
+network and NETWORK2 are of the same family, have the same prefix, and have
 the same network address, for both IPv4 and IPv6.
 **Strength:** MUST
 **Status:** DERIVED
@@ -380,12 +375,12 @@ the same network address, for both IPv4 and IPv6.
 **Links:** REQ-CLI-INPUT-006, REQ-CLI-OUTPUT-009
 
 ### REQ-INFO-CALC-015
-**Requirement:** `--subnet-of=NET` MUST be true exactly when the input
-network and NET are of the same family and every address of the input
-network is an address of NET — that is, the prefix of NET is less than
+**Requirement:** `--subnet-of=NETWORK2` MUST be true exactly when the input
+network and NETWORK2 are of the same family and every address of the input
+network is an address of NETWORK2 — that is, the prefix of NETWORK2 is less than
 or equal to the input prefix and the input network address with its
-last width−(NET prefix) bits cleared equals the network address of NET
-— for both IPv4 and IPv6. Equal networks MUST compare true; a /0 NET
+last width−(NETWORK2 prefix) bits cleared equals the network address of NETWORK2
+— for both IPv4 and IPv6. Equal networks MUST compare true; a /0 NETWORK2
 MUST contain every network of its family.
 **Strength:** MUST
 **Status:** DERIVED
@@ -394,12 +389,12 @@ MUST contain every network of its family.
 **Links:** REQ-INFO-CALC-016, REQ-CLI-OUTPUT-009
 
 ### REQ-INFO-CALC-016
-**Requirement:** `--overlaps=NET` MUST be true exactly when the input
-network and NET are of the same family and share at least one address,
+**Requirement:** `--overlaps=NETWORK2` MUST be true exactly when the input
+network and NETWORK2 are of the same family and share at least one address,
 for both IPv4 and IPv6. For two networks given by address and prefix
 this holds exactly when one is a subnet of the other
 (REQ-INFO-CALC-015), so the result MUST equal
-`--subnet-of=NET` or, with the operands swapped, `--subnet-of`.
+`--subnet-of=NETWORK2` or, with the operands swapped, `--subnet-of`.
 **Strength:** MUST
 **Status:** DERIVED
 **Source:** netcompare.c:comparison_holds, netcompare.c:network_contains, netcompare.c:same_leading_bits, netcompare.c:to_binary_network; ipcalc.1.md#Options (`--equals`)
@@ -407,7 +402,7 @@ this holds exactly when one is a subnet of the other
 **Links:** REQ-INFO-CALC-015, REQ-CLI-OUTPUT-009
 
 ### REQ-INFO-CALC-017
-**Requirement:** When the input network and NET are of different
+**Requirement:** When the input network and NETWORK2 are of different
 families, `--equals`, `--subnet-of`, and `--overlaps` MUST be false
 (exit status 1, REQ-CLI-OUTPUT-009) rather than an error, including
 for an IPv4-mapped IPv6 address compared with the IPv4 address it maps,
@@ -582,7 +577,6 @@ it shows everything available without blocking on the network.
 ## Open items
 
 `REVIEW`: REQ-INFO-INPUT-004 (prefix plus netmask message),
-REQ-INFO-INPUT-005 (man page on default IPv4 prefix),
 REQ-INFO-CALC-009 (/31 reverse DNS),
 REQ-INFO-CALC-011 (`-h` never fails for unnamed addresses).
 `AMBIGUOUS`: hex/octal prefixes (REQ-INFO-INPUT-003).
