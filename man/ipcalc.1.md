@@ -355,9 +355,16 @@ terminal, ipcalc prints a hint that names the replacement.
     HostMin:        193.92.150.1
     HostMax:        193.92.150.254
     Hosts/Net:      254
-    
+
+    Continent:      Europe
     Country code:   GR
     Country:        Greece
+    City:           Kallithea
+    Coordinates:    37.955500,23.714600
+    Routed by AS:   1241
+    Operated by:    Nova Telecommunications & Media Single Member S.A
+    AS network:     193.92.128.0/19
+    Geo network:    193.92.150.0/24
 
 ## Display information in key-value format
 
@@ -369,8 +376,15 @@ terminal, ipcalc prints a hint that names the replacement.
     ADDRSPACE=Internet
     MINADDR=193.92.150.1
     MAXADDR=193.92.150.30
+    CONTINENT=Europe
     COUNTRYCODE=GR
     COUNTRY=Greece
+    CITY=Kallithea
+    COORDINATES="37.955500,23.714600"
+    ASN=1241
+    ASORG="Nova Telecommunications & Media Single Member S.A"
+    ASNETWORK=193.92.128.0/19
+    GEONETWORK=193.92.150.0/24
 
 ## Display all information of an IPv6
 
@@ -381,15 +395,22 @@ terminal, ipcalc prints a hint that names the replacement.
     Network:        2a03:2880:20:4f06::/64
     Netmask:        ffff:ffff:ffff:ffff:: = 64
     Reverse DNS:    6.0.f.4.0.2.0.0.0.8.8.2.3.0.a.2.ip6.arpa.
-    
+
     Address space:  Global Unicast
     Interface ID:   face:b00c:0000:0014
     HostMin:        2a03:2880:20:4f06::
     HostMax:        2a03:2880:20:4f06:ffff:ffff:ffff:ffff
     Hosts/Net:      2^(64) = 18446744073709551616
-    
-    Country code:   IE
-    Country:        Ireland
+
+    Continent:      North America
+    Country code:   US
+    Country:        United States
+    City:           Sterling
+    Coordinates:    39.006700,-77.429100
+    Routed by AS:   32934
+    Operated by:    Facebook, Inc.
+    AS network:     2a03:2880::/32
+    Geo network:    2a03:2880::/41
 
 ## Display the MAC address behind an IPv6 link-local address
 
@@ -429,9 +450,15 @@ terminal, ipcalc prints a hint that names the replacement.
       "MINADDR":"2a03:2880:20:4f06::",
       "MAXADDR":"2a03:2880:20:4f06:ffff:ffff:ffff:ffff",
       "ADDRESSES":"18446744073709551616",
-      "COUNTRYCODE":"IE",
-      "COUNTRY":"Ireland",
-      "COORDINATES":"53.000000,-8.000000"
+      "CONTINENT":"North America",
+      "COUNTRYCODE":"US",
+      "COUNTRY":"United States",
+      "CITY":"Sterling",
+      "COORDINATES":"39.006700,-77.429100",
+      "ASN":"32934",
+      "ASORG":"Facebook, Inc.",
+      "ASNETWORK":"2a03:2880::/32",
+      "GEONETWORK":"2a03:2880::/41"
     }
 
 ## Split a network into subnets of different sizes

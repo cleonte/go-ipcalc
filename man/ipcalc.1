@@ -362,8 +362,15 @@ HostMin:        193.92.150.1
 HostMax:        193.92.150.254
 Hosts/Net:      254
 
+Continent:      Europe
 Country code:   GR
 Country:        Greece
+City:           Kallithea
+Coordinates:    37.955500,23.714600
+Routed by AS:   1241
+Operated by:    Nova Telecommunications & Media Single Member S.A
+AS network:     193.92.128.0/19
+Geo network:    193.92.150.0/24
 .EE
 
 .SH Display information in key-value format
@@ -376,8 +383,15 @@ BROADCAST=193.92.150.31
 ADDRSPACE=Internet
 MINADDR=193.92.150.1
 MAXADDR=193.92.150.30
+CONTINENT=Europe
 COUNTRYCODE=GR
 COUNTRY=Greece
+CITY=Kallithea
+COORDINATES="37.955500,23.714600"
+ASN=1241
+ASORG="Nova Telecommunications & Media Single Member S.A"
+ASNETWORK=193.92.128.0/19
+GEONETWORK=193.92.150.0/24
 .EE
 
 .SH Display all information of an IPv6
@@ -396,8 +410,15 @@ HostMin:        2a03:2880:20:4f06::
 HostMax:        2a03:2880:20:4f06:ffff:ffff:ffff:ffff
 Hosts/Net:      2^(64) = 18446744073709551616
 
-Country code:   IE
-Country:        Ireland
+Continent:      North America
+Country code:   US
+Country:        United States
+City:           Sterling
+Coordinates:    39.006700,-77.429100
+Routed by AS:   32934
+Operated by:    Facebook, Inc.
+AS network:     2a03:2880::/32
+Geo network:    2a03:2880::/41
 .EE
 
 .SH Display the MAC address behind an IPv6 link-local address
@@ -439,9 +460,15 @@ $ ipcalc --all-info --format=json 2a03:2880:20:4f06:face:b00c:0:14/64
   "MINADDR":"2a03:2880:20:4f06::",
   "MAXADDR":"2a03:2880:20:4f06:ffff:ffff:ffff:ffff",
   "ADDRESSES":"18446744073709551616",
-  "COUNTRYCODE":"IE",
-  "COUNTRY":"Ireland",
-  "COORDINATES":"53.000000,-8.000000"
+  "CONTINENT":"North America",
+  "COUNTRYCODE":"US",
+  "COUNTRY":"United States",
+  "CITY":"Sterling",
+  "COORDINATES":"39.006700,-77.429100",
+  "ASN":"32934",
+  "ASORG":"Facebook, Inc.",
+  "ASNETWORK":"2a03:2880::/32",
+  "GEONETWORK":"2a03:2880::/41"
 }
 .EE
 
