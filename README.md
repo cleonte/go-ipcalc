@@ -13,7 +13,7 @@ builds for Linux, macOS, FreeBSD and Windows.
 The project lives at <https://gitlab.com/ipcalc/go-ipcalc>; report issues and
 send merge requests there. The GitHub repository is a read-only mirror.
 
-The goal is behavior identical to the C ipcalc (currently 1.2.0): same
+The goal is behavior identical to the C ipcalc (currently 1.2.1): same
 options, same output bytes, same exit status, same diagnostics. The test
 suite is the C project's suite translated to Go, and the port was checked
 against the C binary with differential fuzzing.

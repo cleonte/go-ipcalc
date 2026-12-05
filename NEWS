@@ -1,4 +1,4 @@
-* go-ipcalc 1.2.1 (unreleased)
+* go-ipcalc 1.2.1 (released 2026-12-05)
 - Geographic information comes from the DB-IP Lite databases instead of
   the outdated GeoLite2 ones (/usr/share/GeoIP/dbip-country-lite.mmdb,
   dbip-city-lite.mmdb and dbip-asn-lite.mmdb); the databases can still be
