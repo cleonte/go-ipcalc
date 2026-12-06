@@ -80,7 +80,9 @@ X.Y.0.
 
 1. Add a `* go-ipcalc X.Y.Z (released DATE)` section to `NEWS`; it becomes the
    release notes.
-2. Tag and push: `git tag -a vX.Y.Z -m "go-ipcalc X.Y.Z" && git push origin vX.Y.Z`.
+2. Tag and push: `git tag -a vX.Y.Z -m "go-ipcalc X.Y.Z" && git push gitlab vX.Y.Z`
+   (the `gitlab` remote is <https://gitlab.com/ipcalc/go-ipcalc.git>; `origin`
+   is the GitHub mirror and is not pushed to by hand).
 
 The `release` job of the GitLab pipeline runs GoReleaser (`.goreleaser.yaml`):
 it builds the archives and the Linux packages (`.deb`, `.rpm`, `.apk`, package
